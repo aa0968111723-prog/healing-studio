@@ -14,6 +14,11 @@ import { AIStateProvider } from "@/contexts/AIStateContext";
 import { emitAuthExpiredDebounced } from "@/components/AuthExpiredModal";
 import { clientEnv } from "@/lib/env.validated";
 import "./index.css";
+import "@/demo/fetchShim"; // 面試示範版：攔截 /api fetch（非示範模式不動作）
+import { demoLink } from "@/demo/demoLink";
+import { DemoBanner } from "@/components/DemoBanner";
+
+const isDemoMode = import.meta.env.VITE_DEMO_MODE === "1";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -183,7 +188,8 @@ function fetchWithTimeout(timeoutMs: number) {
 // splitLink, each heavy call gets its own HTTP request and can take its
 // time without affecting any other procedure.
 const trpcClient = trpc.createClient({
-  links: [
+  // 面試示範版：tRPC 全走本地假資料
+  links: isDemoMode ? [demoLink] : [
     splitLink({
       condition: op => isHeavyProcedurePath(op.path),
       // Heavy: own request, 180s ceiling.
@@ -221,6 +227,8 @@ const trpcClient = trpc.createClient({
 });
 
 createRoot(document.getElementById("root")!).render(
+  <>
+  <DemoBanner />
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
       <AIStateProvider>
@@ -228,4 +236,5 @@ createRoot(document.getElementById("root")!).render(
       </AIStateProvider>
     </QueryClientProvider>
   </trpc.Provider>
+  </>
 );

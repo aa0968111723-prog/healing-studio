@@ -1,0 +1,10 @@
+{
+"buildCommand": "npm run build:demo",
+"outputDirectory": "dist/public",
+"rewrites": [
+{
+"source": "/((?!assets/).*)",
+"destination": "/index.html"
+}
+]
+}

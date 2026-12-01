@@ -17,6 +17,7 @@ import { createTRPCClient, httpBatchLink, httpLink, splitLink } from "@trpc/clie
 import superjson from "superjson";
 import type { AppRouter } from "../../../server/routers";
 import { isHeavyProcedurePath } from "@/lib/trpc";
+import { demoLink } from "@/demo/demoLink";
 
 const TRPC_URL = "/api/trpc";
 
@@ -30,7 +31,8 @@ let _client: ReturnType<typeof createTRPCClient<AppRouter>> | null = null;
 export function getTrpcClient(): ReturnType<typeof createTRPCClient<AppRouter>> {
   if (_client) return _client;
   _client = createTRPCClient<AppRouter>({
-    links: [
+    // 面試示範版：adapter 也走本地假資料
+    links: import.meta.env.VITE_DEMO_MODE === "1" ? [demoLink] : [
       splitLink({
         condition: (op) => isHeavyProcedurePath(op.path),
         // Heavy（ai./generate./director./models. …）：獨立請求、不批次。
