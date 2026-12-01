@@ -71,7 +71,8 @@ role: "user",
 avatarUrl: null,
 remainingGenerations: 9999,
 },
-"assets.myAssets": [
+// assets.myAssets 是分頁回傳 { items, nextCursor }（AssetsLibrary 用 useInfiniteQuery）
+"assets.myAssets": { items: [
 {
 id: 1,
 title: "展示用概念圖",
@@ -86,7 +87,7 @@ assetType: "video",
 url: "",
 sourceStudio: "video",
 },
-],
+], nextCursor: null },
 "creativeProject.list": [
 {
 id: 101,
